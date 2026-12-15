@@ -1,0 +1,4 @@
+# Only needed on your laptop/Colab to run precompute_embeddings.py,
+# or if you want the server to load the live model (needs ~1 GB RAM).
+-r requirements.txt
+sentence-transformers>=3.0.0

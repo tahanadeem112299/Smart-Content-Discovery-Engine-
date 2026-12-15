@@ -1,0 +1,3184 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Content Discovery Engine — NEXATHON 2026</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg: #0B0D14;
+      --bg-surface: #131622;
+      --bg-elevated: #191D2E;
+      --bg-subtle: #1C2033;
+      --bg-input: #0F121D;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #F8FAFC;
+      --text-secondary: #94A3B8;
+      --text-muted: #64748B;
+      --accent: #7C5CFF;
+      --accent-light: #8B5CF6;
+      --accent-soft: rgba(124, 92, 255, 0.16);
+      --accent-border: rgba(139, 92, 246, 0.35);
+      --emerald: #22C55E;
+      --emerald-bg: rgba(34, 197, 94, 0.14);
+      --coral: #F43F5E;
+      --coral-bg: rgba(244, 63, 94, 0.14);
+      --amber: #F59E0B;
+      --amber-bg: rgba(245, 158, 11, 0.15);
+      --cyan: #06B6D4;
+      --cyan-bg: rgba(6, 182, 212, 0.14);
+      --pill-active-bg: #F8FAFC;
+      --pill-active-text: #0B0D14;
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.28);
+      --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.42);
+      --shadow-glow: 0 8px 32px rgba(124, 92, 255, 0.25);
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 18px;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    [data-theme="light"] {
+      --bg: #F3F5FA;
+      --bg-surface: #FFFFFF;
+      --bg-elevated: #F8FAFC;
+      --bg-subtle: #EDF1F7;
+      --bg-input: #F8FAFC;
+      --border: rgba(15, 23, 42, 0.09);
+      --border-strong: rgba(15, 23, 42, 0.16);
+      --text: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+      --accent: #6D28D9;
+      --accent-light: #7C3AED;
+      --accent-soft: rgba(109, 40, 217, 0.1);
+      --accent-border: rgba(109, 40, 217, 0.28);
+      --emerald: #16A34A;
+      --emerald-bg: rgba(22, 163, 74, 0.12);
+      --coral: #E11D48;
+      --coral-bg: rgba(225, 29, 72, 0.12);
+      --amber: #D97706;
+      --amber-bg: rgba(217, 119, 6, 0.12);
+      --cyan: #0891B2;
+      --cyan-bg: rgba(8, 145, 178, 0.12);
+      --pill-active-bg: #6D28D9;
+      --pill-active-text: #FFFFFF;
+      --shadow-sm: 0 1px 4px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --shadow-glow: 0 8px 28px rgba(109, 40, 217, 0.18);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border-strong);
+      border-radius: 999px;
+    }
+
+    /* Top Navigation */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: color-mix(in srgb, var(--bg) 86%, transparent);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent) 0%, #A78BFA 100%);
+      display: grid;
+      place-items: center;
+      color: #FFFFFF;
+      box-shadow: var(--shadow-glow);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    /* Center Pill View Switcher */
+    .nav-pills {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      padding: 4px;
+      border-radius: 999px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-weight: 600;
+      font-size: 12.5px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .nav-pill:hover {
+      color: var(--text);
+      background: var(--bg-subtle);
+    }
+
+    .nav-pill.active {
+      background: var(--pill-active-bg);
+      color: var(--pill-active-text);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Topbar Right Controls */
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 0 3px var(--emerald-bg);
+      flex-shrink: 0;
+    }
+
+    .status-dot.offline {
+      background: var(--coral);
+      box-shadow: 0 0 0 3px var(--coral-bg);
+    }
+
+    .user-select-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px 8px;
+    }
+
+    .user-select {
+      background: transparent;
+      border: none;
+      outline: none;
+      font-weight: 600;
+      font-size: 12.5px;
+      padding: 3px 4px;
+      cursor: pointer;
+      max-width: 190px;
+    }
+
+    .user-select option {
+      background: var(--bg-surface);
+      color: var(--text);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 12.5px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--bg-elevated);
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-light) 100%);
+      border-color: transparent;
+      color: #FFFFFF;
+      box-shadow: 0 4px 14px rgba(124, 92, 255, 0.3);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, var(--accent-light) 0%, var(--accent) 100%);
+      border-color: transparent;
+      filter: brightness(1.06);
+    }
+
+    .btn-icon {
+      padding: 7px 9px;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 16px 20px 28px;
+    }
+
+    .view-section {
+      display: none;
+    }
+    .view-section.active {
+      display: block;
+    }
+
+    /* Two-panel Dashboard Grid (NFR-07: fits cleanly on laptop screen) */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.32fr) minmax(370px, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 1120px) {
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Cards */
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-subtitle {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .icon-circle {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+
+    /* Feed Controls */
+    .feed-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .feed-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .feed-title-group {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .feed-title {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+
+    .limit-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .limit-select {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-weight: 600;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .limit-select option {
+      background: var(--bg-surface);
+      color: var(--text);
+    }
+
+    /* Search & Filter Strip (Image 3 inspired) */
+    .search-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 7px 11px;
+      transition: border-color 0.16s ease;
+    }
+
+    .search-bar:focus-within {
+      border-color: var(--accent-light);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .search-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 7px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent-light);
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .search-chip button {
+      background: none;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      color: inherit;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 120px;
+      background: transparent;
+      border: none;
+      outline: none;
+      font-size: 13px;
+    }
+
+    .search-clear {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 2px 5px;
+      font-size: 14px;
+      border-radius: 6px;
+    }
+
+    .search-clear:hover {
+      color: var(--text);
+      background: var(--bg-subtle);
+    }
+
+    .topic-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .topic-pill {
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-transform: capitalize;
+    }
+
+    .topic-pill:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .topic-pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+      box-shadow: 0 2px 10px rgba(124, 92, 255, 0.3);
+    }
+
+    /* Feed List */
+    .feed-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: calc(100vh - 235px);
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    @media (max-width: 1120px) {
+      .feed-list {
+        max-height: none;
+      }
+    }
+
+    .feed-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      display: flex;
+      gap: 12px;
+      transition: transform 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .feed-card:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-subtle);
+    }
+
+    .feed-card.is-explore {
+      border-left: 3px solid var(--cyan);
+    }
+
+    .feed-card.is-trending {
+      border-left: 3px solid var(--amber);
+    }
+
+    .rank-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+      font-family: var(--font-mono);
+    }
+
+    .rank-badge.top3 {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent-light);
+    }
+
+    .feed-card-body {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .feed-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .feed-card-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      line-height: 1.3;
+      margin: 0;
+      color: var(--text);
+    }
+
+    .score-meter {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .score-bar-track {
+      width: 48px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .score-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent) 0%, var(--emerald) 100%);
+    }
+
+    .score-num {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .feed-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .meta-dot {
+      opacity: 0.5;
+    }
+
+    .feed-badges-tags {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .special-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .badge-trending {
+      background: var(--amber-bg);
+      color: var(--amber);
+    }
+
+    .badge-explore {
+      background: var(--cyan-bg);
+      color: var(--cyan);
+    }
+
+    .tag-chip {
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .tag-chip:hover {
+      border-color: var(--accent-border);
+      color: var(--accent-light);
+    }
+
+    .feed-card-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 2px;
+    }
+
+    .reason-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent-light);
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    .action-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .action-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .action-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .action-btn.like:hover:not(:disabled),
+    .action-btn.like.active {
+      background: var(--emerald-bg);
+      border-color: rgba(34, 197, 94, 0.4);
+      color: var(--emerald);
+    }
+
+    .action-btn.view:hover:not(:disabled),
+    .action-btn.view.active {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent-light);
+    }
+
+    .action-btn.skip:hover:not(:disabled),
+    .action-btn.skip.active {
+      background: var(--coral-bg);
+      border-color: rgba(244, 63, 94, 0.4);
+      color: var(--coral);
+    }
+
+    .catalog-divider {
+      margin: 8px 0 2px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      border: 1px dashed var(--accent-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent-light);
+    }
+
+    /* Right Column Insights */
+    .insights-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* KPI Strip (Image 2 inspired) */
+    .kpi-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 560px) {
+      .kpi-grid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .kpi-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .kpi-main {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .kpi-value {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      text-transform: capitalize;
+    }
+
+    .delta-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .delta-up {
+      background: var(--emerald-bg);
+      color: var(--emerald);
+    }
+
+    .delta-down {
+      background: var(--coral-bg);
+      color: var(--coral);
+    }
+
+    .delta-neutral {
+      background: var(--accent-soft);
+      color: var(--accent-light);
+    }
+
+    /* Profile + AI Gradient Insight Card (Image 2 & 3) */
+    .profile-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .profile-identity {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #6366F1 0%, #8B5CF6 60%, #EC4899 100%);
+      color: #FFFFFF;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 14px;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .avatar-check {
+      position: absolute;
+      bottom: -1px;
+      right: -1px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #3B82F6;
+      border: 2px solid var(--bg-surface);
+      display: grid;
+      place-items: center;
+      color: #FFF;
+    }
+
+    .profile-name {
+      font-weight: 700;
+      font-size: 14.5px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .profile-id {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    .ai-badge {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      background: var(--emerald-bg);
+      color: var(--emerald);
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+    }
+
+    .ai-badge.cold {
+      background: var(--amber-bg);
+      color: var(--amber);
+    }
+
+    /* Dashed Interest Pills (Image 3) */
+    .interest-pills-dashed {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 10px 0;
+    }
+
+    .dashed-tag {
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1px dashed var(--border-strong);
+      background: var(--bg-elevated);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .dashed-tag strong {
+      color: var(--text);
+    }
+
+    /* Interest Bars */
+    .interest-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .ibar-row {
+      display: grid;
+      grid-template-columns: 88px 1fr 44px;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+    }
+
+    .ibar-label {
+      font-weight: 600;
+      text-transform: capitalize;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ibar-track {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      overflow: hidden;
+    }
+
+    .ibar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent) 0%, #A78BFA 100%);
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .ibar-val {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      text-align: right;
+    }
+
+    /* Gradient AI Insight Callout (Image 2) */
+    .ai-insight-banner {
+      position: relative;
+      overflow: hidden;
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      background: linear-gradient(135deg, #5B21B6 0%, #7C3AED 52%, #8B5CF6 100%);
+      color: #FFFFFF;
+      box-shadow: var(--shadow-glow);
+    }
+
+    .ai-insight-banner::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.25) 1px, transparent 1px);
+      background-size: 18px 18px;
+      opacity: 0.25;
+      pointer-events: none;
+    }
+
+    .ai-insight-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      font-size: 11px;
+      font-weight: 700;
+      margin-bottom: 7px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .ai-insight-text {
+      font-size: 13.5px;
+      font-weight: 600;
+      line-height: 1.4;
+      position: relative;
+      z-index: 1;
+    }
+
+    .ai-segments {
+      display: flex;
+      gap: 5px;
+      margin-top: 10px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .ai-seg {
+      height: 8px;
+      flex: 1;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    .ai-seg.filled {
+      background: #FFFFFF;
+    }
+
+    /* Topic Mix Card (Image 2 + Image 3 Best Performing Topics) */
+    .mix-layout {
+      display: grid;
+      grid-template-columns: 130px 1fr;
+      gap: 14px;
+      align-items: center;
+    }
+
+    @media (max-width: 520px) {
+      .mix-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .mix-chart-box {
+      position: relative;
+      width: 128px;
+      height: 128px;
+      margin: 0 auto;
+    }
+
+    .mix-center-label {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      text-align: center;
+    }
+
+    .mix-center-num {
+      font-size: 18px;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .mix-center-sub {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .topics-table {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .topic-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 5px 8px;
+      border-radius: 8px;
+      background: var(--bg-elevated);
+      font-size: 12px;
+    }
+
+    .topic-slash-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 11px;
+      letter-spacing: 0.03em;
+    }
+
+    .topic-slash {
+      font-weight: 900;
+    }
+
+    .cap-ok {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--emerald);
+      font-weight: 700;
+    }
+
+    .cap-warn {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--coral);
+      font-weight: 700;
+    }
+
+    /* Trending Control */
+    .trending-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+      min-height: 26px;
+    }
+
+    .trending-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--amber-bg);
+      color: var(--amber);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .trending-pill button {
+      background: none;
+      border: none;
+      color: inherit;
+      cursor: pointer;
+      padding: 0;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .trending-input-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .text-input {
+      flex: 1;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 11px;
+      outline: none;
+      font-size: 12.5px;
+    }
+
+    .text-input:focus {
+      border-color: var(--accent-light);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .preset-chips {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .preset-chip {
+      padding: 3px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .preset-chip:hover {
+      border-color: var(--accent-border);
+      color: var(--text);
+    }
+
+    /* Activity Timeline (Image 3) */
+    .activity-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 210px;
+      overflow-y: auto;
+    }
+
+    .activity-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      font-size: 12px;
+    }
+
+    .activity-icon {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      font-weight: 700;
+    }
+
+    .activity-icon.like { background: var(--emerald-bg); color: var(--emerald); }
+    .activity-icon.skip { background: var(--coral-bg); color: var(--coral); }
+    .activity-icon.view { background: var(--accent-soft); color: var(--accent-light); }
+    .activity-icon.trending { background: var(--amber-bg); color: var(--amber); }
+
+    .activity-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .activity-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 600;
+    }
+
+    .activity-title {
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+
+    /* Analytics & Metrics Views */
+    .analytics-grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .col-span-3 { grid-column: span 3; }
+    .col-span-4 { grid-column: span 4; }
+    .col-span-5 { grid-column: span 5; }
+    .col-span-6 { grid-column: span 6; }
+    .col-span-7 { grid-column: span 7; }
+    .col-span-8 { grid-column: span 8; }
+    .col-span-12 { grid-column: span 12; }
+
+    @media (max-width: 1024px) {
+      .col-span-3, .col-span-4, .col-span-5, .col-span-6, .col-span-7, .col-span-8 {
+        grid-column: span 12;
+      }
+    }
+
+    .chart-wrap {
+      position: relative;
+      height: 270px;
+      width: 100%;
+    }
+
+    .gauge-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 0;
+    }
+
+    .weights-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .weight-box {
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+    }
+
+    .weight-name {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .weight-val {
+      font-size: 22px;
+      font-weight: 800;
+      font-family: var(--font-mono);
+      margin-top: 4px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 7, 13, 0.72);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 460px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .form-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .form-error {
+      color: var(--coral);
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 10px;
+      display: none;
+    }
+
+    .form-error.visible {
+      display: block;
+    }
+
+    /* Toast Notifications */
+    .toast-container {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 80;
+      max-width: 360px;
+    }
+
+    .toast {
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-md);
+      font-size: 12.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      animation: slideUp 0.18s ease-out;
+    }
+
+    .toast.success { border-left: 4px solid var(--emerald); }
+    .toast.error { border-left: 4px solid var(--coral); }
+    .toast.info { border-left: 4px solid var(--accent-light); }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .empty-state {
+      padding: 28px 16px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 13px;
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    .fallback-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 6px 0;
+    }
+  </style>
+</head>
+<body>
+  <!-- Top Navigation Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">Smart Content Discovery</div>
+          <div class="brand-sub">For You Engine · NEXATHON 2026</div>
+        </div>
+      </div>
+
+      <nav class="nav-pills" aria-label="Dashboard views">
+        <button class="nav-pill active" data-view="discovery" type="button">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          Discovery Feed
+        </button>
+        <button class="nav-pill" data-view="analytics" type="button">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2a7 7 0 0 1 7 7c0 2.6-1.4 4.8-3.5 6v2a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1v-2C6.4 13.8 5 11.6 5 9a7 7 0 0 1 7-7z"/><path d="M9 21h6"/></svg>
+          Analytics &amp; Insights
+        </button>
+        <button class="nav-pill" data-view="metrics" type="button">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 3v18h18"/><path d="M7 16l4-5 4 3 5-7"/></svg>
+          Evaluation (/metrics)
+        </button>
+      </nav>
+
+      <div class="topbar-controls">
+        <div class="status-pill" id="healthPill" title="Live engine status from /health">
+          <span class="status-dot" id="healthDot"></span>
+          <span id="healthText">Connecting…</span>
+        </div>
+
+        <div class="user-select-wrap">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <select id="userPicker" class="user-select" aria-label="Select active user"></select>
+        </div>
+
+        <button class="btn btn-primary" id="openNewUserBtn" type="button">+ New User</button>
+        <button class="btn" id="resetBtn" type="button" title="Reset dataset to initial seed state">Reset Demo</button>
+        <button class="btn btn-icon" id="themeToggleBtn" type="button" title="Toggle Dark / Light Theme" aria-label="Toggle theme">
+          <svg id="themeIconSun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+          <svg id="themeIconMoon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+        <a class="btn" href="/docs" target="_blank" rel="noopener noreferrer">
+          API Docs
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 17L17 7M7 7h10v10"/></svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- VIEW 1: DISCOVERY FEED (TWO-PANEL LIVE DEMO) -->
+    <section id="view-discovery" class="view-section active">
+      <div class="dashboard-grid">
+        <!-- LEFT PANEL: PERSONALISED FOR YOU FEED -->
+        <div class="card feed-panel">
+          <div class="feed-header-row">
+            <div class="feed-title-group">
+              <h1 class="feed-title">For You</h1>
+              <span class="card-subtitle" id="feedContextLabel">Loading personalised feed…</span>
+            </div>
+            <div class="limit-wrap">
+              <label for="limitSelect">Show</label>
+              <select id="limitSelect" class="limit-select">
+                <option value="10" selected>10 posts</option>
+                <option value="20">20 posts</option>
+                <option value="30">30 posts</option>
+                <option value="50">50 posts</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="search-bar">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="color: var(--text-muted); flex-shrink:0"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+            <span class="search-chip" id="activeTopicChip" style="display:none">
+              <span id="activeTopicChipText">Topic: all</span>
+              <button type="button" id="clearTopicChipBtn" aria-label="Clear topic filter">&times;</button>
+            </span>
+            <input type="text" id="searchInput" class="search-input" placeholder="Search titles, tags, creators…" />
+            <button type="button" id="clearSearchBtn" class="search-clear" title="Clear search" style="display:none">&times;</button>
+          </div>
+
+          <div class="topic-pills" id="topicPills">
+            <button type="button" class="topic-pill active" data-topic="all">All</button>
+            <button type="button" class="topic-pill" data-topic="cricket">cricket</button>
+            <button type="button" class="topic-pill" data-topic="tech">tech</button>
+            <button type="button" class="topic-pill" data-topic="gaming">gaming</button>
+            <button type="button" class="topic-pill" data-topic="food">food</button>
+            <button type="button" class="topic-pill" data-topic="travel">travel</button>
+            <button type="button" class="topic-pill" data-topic="fitness">fitness</button>
+            <button type="button" class="topic-pill" data-topic="music">music</button>
+            <button type="button" class="topic-pill" data-topic="finance">finance</button>
+          </div>
+
+          <div class="feed-list" id="feedList">
+            <div class="empty-state">Loading ranked posts…</div>
+          </div>
+        </div>
+
+        <!-- RIGHT PANEL: LIVE INSIGHTS & ANALYTICS -->
+        <div class="insights-stack">
+          <!-- KPI Strip -->
+          <div class="kpi-grid-3">
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span>Top Interest</span>
+                <span class="icon-circle" aria-hidden="true">↗</span>
+              </div>
+              <div class="kpi-main">
+                <span class="kpi-value" id="kpiTopInterest">—</span>
+                <span class="delta-badge delta-neutral" id="kpiTopWeight">0.00</span>
+              </div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span>Diversity Cap</span>
+                <span class="icon-circle" aria-hidden="true">✓</span>
+              </div>
+              <div class="kpi-main">
+                <span class="kpi-value" id="kpiDiversityVal">Max 3/topic</span>
+                <span class="delta-badge delta-up" id="kpiDiversityBadge">✓ Valid</span>
+              </div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span>Match Score</span>
+                <span class="icon-circle" aria-hidden="true">⚡</span>
+              </div>
+              <div class="kpi-main">
+                <span class="kpi-value" id="kpiMatchScore">0%</span>
+                <span class="delta-badge delta-up" id="kpiMatchBadge">Top 10</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- User Profile & AI Interest Vector Card -->
+          <div class="card">
+            <div class="profile-header">
+              <div class="profile-identity">
+                <div class="avatar" id="profileAvatar">
+                  <span id="profileInitials">U1</span>
+                  <span class="avatar-check" aria-hidden="true">
+                    <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2"><polyline points="20 6 9 17 4 12"/></svg>
+                  </span>
+                </div>
+                <div>
+                  <div class="profile-name">
+                    <span id="profileName">Cricket fan</span>
+                    <span class="ai-badge" id="profileAdaptedBadge">AI Adapted</span>
+                  </div>
+                  <div class="profile-id" id="profileIdLabel">@u1</div>
+                </div>
+              </div>
+              <span class="card-subtitle">Live Taste Vector</span>
+            </div>
+
+            <div class="interest-pills-dashed" id="dashedInterests"></div>
+            <div class="interest-bars" id="interestBars"></div>
+
+            <div class="ai-insight-banner">
+              <div class="ai-insight-pill">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8z"/></svg>
+                AI Adaptation Insight
+              </div>
+              <div class="ai-insight-text" id="latestChangeText">Interact with posts to watch the interest vector adapt live.</div>
+              <div class="ai-segments" id="aiSegments" aria-hidden="true">
+                <span class="ai-seg filled"></span><span class="ai-seg filled"></span><span class="ai-seg filled"></span><span class="ai-seg filled"></span><span class="ai-seg filled"></span><span class="ai-seg"></span><span class="ai-seg"></span><span class="ai-seg"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Feed Topic Mix & Diversity Cap Proof -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Feed Topic Mix (Top 10)</div>
+                <div class="card-subtitle">Proving max 3 posts per topic + explore diversity</div>
+              </div>
+              <span class="delta-badge delta-up" id="mixCapBadge">Cap ≤ 3 ✓</span>
+            </div>
+
+            <div class="mix-layout">
+              <div class="mix-chart-box" id="mixChartBox">
+                <canvas id="topicMixChart"></canvas>
+                <div class="mix-center-label">
+                  <span class="mix-center-num" id="mixCenterNum">10</span>
+                  <span class="mix-center-sub">Top Posts</span>
+                </div>
+              </div>
+              <div class="topics-table" id="topicMixList"></div>
+            </div>
+          </div>
+
+          <!-- Trending Now Control -->
+          <div class="card">
+            <div class="card-header" style="margin-bottom:8px;">
+              <div>
+                <div class="card-title">Trending Now</div>
+                <div class="card-subtitle">Detected from real engagement, updates on every request</div>
+              </div>
+            </div>
+
+            <div class="trending-pills" id="trendingPills"></div>
+
+            <p class="card-subtitle" style="margin:10px 0">Nobody picks trends here. A tag trends automatically when people like, share and save its posts in the last 30 minutes.</p>
+
+            <div class="trending-input-row">
+              <button type="button" class="btn btn-primary" id="simulateBtn">Simulate live activity</button>
+              <label class="card-subtitle" style="display:flex;align-items:center;gap:6px;cursor:pointer">
+                <input type="checkbox" id="autoSimToggle" /> Auto every 5s
+              </label>
+            </div>
+          </div>
+
+          <!-- Recent Activity Timeline -->
+          <div class="card">
+            <div class="card-header" style="margin-bottom:8px;">
+              <div class="card-title">Recent Activity</div>
+              <span class="card-subtitle" id="activityCountLabel">0 events</span>
+            </div>
+            <div class="activity-list" id="activityList">
+              <div class="empty-state">No recent interactions yet.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: ANALYTICS & INSIGHTS (EXPANDED) -->
+    <section id="view-analytics" class="view-section">
+      <div class="analytics-grid">
+        <div class="kpi-card col-span-3">
+          <div class="kpi-top"><span>Active User</span><span class="icon-circle">👤</span></div>
+          <div class="kpi-main">
+            <span class="kpi-value" id="anUserName">—</span>
+            <span class="delta-badge delta-neutral" id="anUserId">@u1</span>
+          </div>
+        </div>
+        <div class="kpi-card col-span-3">
+          <div class="kpi-top"><span>Tracked Interests</span><span class="icon-circle">★</span></div>
+          <div class="kpi-main">
+            <span class="kpi-value" id="anInterestCount">0</span>
+            <span class="delta-badge delta-up" id="anTopTag">—</span>
+          </div>
+        </div>
+        <div class="kpi-card col-span-3">
+          <div class="kpi-top"><span>Diversity Compliance</span><span class="icon-circle">✓</span></div>
+          <div class="kpi-main">
+            <span class="kpi-value" id="anDiversityMax">0 / 3</span>
+            <span class="delta-badge delta-up" id="anDiversityStatus">Max 3/topic</span>
+          </div>
+        </div>
+        <div class="kpi-card col-span-3">
+          <div class="kpi-top"><span>Avg Match Quality</span><span class="icon-circle">⚡</span></div>
+          <div class="kpi-main">
+            <span class="kpi-value" id="anAvgScore">0%</span>
+            <span class="delta-badge delta-up">Hybrid Score</span>
+          </div>
+        </div>
+
+        <div class="card col-span-6">
+          <div class="card-header">
+            <div>
+              <div class="card-title">User Interest Vector Weights</div>
+              <div class="card-subtitle">Live decayed + interaction-updated tag weights</div>
+            </div>
+          </div>
+          <div class="chart-wrap" id="anInterestChartWrap">
+            <canvas id="anInterestChart"></canvas>
+          </div>
+        </div>
+
+        <div class="card col-span-6">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Top-10 Feed Diversity Distribution</div>
+              <div class="card-subtitle">Posts per main topic vs diversity cap (3)</div>
+            </div>
+          </div>
+          <div class="chart-wrap" id="anMixChartWrap">
+            <canvas id="anMixChart"></canvas>
+          </div>
+        </div>
+
+        <div class="card col-span-5">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Quality Score Gauge</div>
+              <div class="card-subtitle">Mean hybrid score across current top-10 feed</div>
+            </div>
+          </div>
+          <div class="gauge-wrap" id="qualityGaugeWrap"></div>
+          <div class="ai-insight-banner" style="margin-top:10px;">
+            <div class="ai-insight-pill">Latest Adaptation</div>
+            <div class="ai-insight-text" id="anLatestChange">—</div>
+          </div>
+        </div>
+
+        <div class="card col-span-7">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Best Performing Topics &amp; Activity</div>
+              <div class="card-subtitle">Topic representation and recent user signals</div>
+            </div>
+          </div>
+          <div class="topics-table" id="anTopicsTable" style="margin-bottom:14px;"></div>
+          <div class="activity-list" id="anActivityList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: EVALUATION (/metrics) -->
+    <section id="view-metrics" class="view-section">
+      <div class="analytics-grid">
+        <div class="card col-span-12" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+          <div>
+            <div class="card-title" style="font-size:17px;">Offline Evaluation &amp; Weight Tuning (<span style="font-family:var(--font-mono)">GET /metrics</span>)</div>
+            <div class="card-subtitle">70/30 held-out split across non-cold-start users · Hybrid Transformer/Tag Engine vs Popularity Baseline</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="delta-badge delta-up" id="metricsTargetsBadge">Checking targets…</span>
+            <button type="button" class="btn" id="refreshMetricsBtn">Refresh Metrics</button>
+          </div>
+        </div>
+
+        <div class="kpi-card col-span-3">
+          <div class="kpi-top"><span>Precision@10 (Hybrid)</span><span class="icon-circle">🎯</span></div>
+          <div class="kpi-main">
+            <span class="kpi-value" id="mPrecision">—</span>
+            <span class="delta-badge delta-up" id="mPrecisionDiff">vs baseline</span>
+          </div>
+          <div class="card-subtitle" id="mPrecisionBase">Baseline: —</div>
+        </div>
+
+        <div class="kpi-card col-span-3">
+          <div class="kpi-top"><span>Hit Rate@10 (Hybrid)</span><span class="icon-circle">⚡</span></div>
+          <div class="kpi-main">
+            <span class="kpi-value" id="mHitRate">—</span>
+            <span class="delta-badge delta-up" id="mHitRateDiff">vs baseline</span>
+          </div>
+          <div class="card-subtitle" id="mHitRateBase">Baseline: —</div>
+        </div>
+
+        <div class="kpi-card col-span-3">
+          <div class="kpi-top"><span>NDCG@10 (Hybrid)</span><span class="icon-circle">📈</span></div>
+          <div class="kpi-main">
+            <span class="kpi-value" id="mNdcg">—</span>
+            <span class="delta-badge delta-up" id="mNdcgDiff">vs baseline</span>
+          </div>
+          <div class="card-subtitle" id="mNdcgBase">Baseline: —</div>
+        </div>
+
+        <div class="kpi-card col-span-3">
+          <div class="kpi-top"><span>Adaptation Speed</span><span class="icon-circle">⏱</span></div>
+          <div class="kpi-main">
+            <span class="kpi-value" id="mAdaptSpeed">—</span>
+            <span class="delta-badge delta-neutral" id="mAdaptBadge">Likes to adapt</span>
+          </div>
+          <div class="card-subtitle">Target: ≤ 4 likes for ≥ 3/10 slots</div>
+        </div>
+
+        <div class="card col-span-7">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Hybrid Engine vs Popularity Baseline</div>
+              <div class="card-subtitle">Ranking accuracy comparison on held-out test likes</div>
+            </div>
+          </div>
+          <div class="chart-wrap" id="metricsChartWrap">
+            <canvas id="metricsBarChart"></canvas>
+          </div>
+        </div>
+
+        <div class="card col-span-5">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Chosen Optimal Formula Weights</div>
+              <div class="card-subtitle">Selected by grid search maximizing NDCG@10</div>
+            </div>
+          </div>
+          <div class="weights-grid" id="chosenWeightsGrid"></div>
+
+          <div style="margin-top:16px; padding-top:14px; border-top:1px solid var(--border);">
+            <div class="card-header" style="margin-bottom:8px;">
+              <div class="card-title">Section 9.5 Adaptation Test (u1: cricket → gaming)</div>
+              <span class="delta-badge delta-up" id="adaptTestStatusBadge">—</span>
+            </div>
+            <div class="card-subtitle" id="adaptTestSummary" style="margin-bottom:8px;">Loading test details…</div>
+            <div class="topics-table" id="adaptTestBreakdown"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Create New User Modal -->
+  <div class="modal-backdrop" id="newUserModal" role="dialog" aria-modal="true" aria-labelledby="newUserModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title" id="newUserModalTitle">Create New User</div>
+        <button type="button" class="search-clear" id="closeNewUserBtn" aria-label="Close modal">&times;</button>
+      </div>
+      <form id="newUserForm">
+        <div class="form-field">
+          <label class="form-label" for="newUserId">User ID (optional — auto-generated if blank)</label>
+          <input type="text" id="newUserId" class="text-input" placeholder="e.g. u7" />
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="newUserName">Display Name</label>
+          <input type="text" id="newUserName" class="text-input" placeholder="e.g. Robotics Explorer" />
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="newUserInterests">Interests (comma-separated tags, or leave blank for cold start)</label>
+          <input type="text" id="newUserInterests" class="text-input" placeholder="e.g. robotics, ai, tech" />
+          <div class="preset-chips" style="margin-top:4px;">
+            <span class="card-subtitle">Quick add:</span>
+            <button type="button" class="preset-chip modal-tag-add" data-tag="cricket">cricket</button>
+            <button type="button" class="preset-chip modal-tag-add" data-tag="tech">tech</button>
+            <button type="button" class="preset-chip modal-tag-add" data-tag="gaming">gaming</button>
+            <button type="button" class="preset-chip modal-tag-add" data-tag="travel">travel</button>
+            <button type="button" class="preset-chip modal-tag-add" data-tag="robotics">robotics</button>
+          </div>
+        </div>
+        <div class="form-error" id="newUserError"></div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
+          <button type="button" class="btn" id="cancelNewUserBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="submitNewUserBtn">Create User</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const TOPIC_COLORS = {
+        cricket: "#22C55E",
+        tech: "#7C5CFF",
+        gaming: "#EC4899",
+        food: "#F59E0B",
+        travel: "#06B6D4",
+        fitness: "#10B981",
+        music: "#A855F7",
+        finance: "#3B82F6"
+      };
+      const FALLBACK_PALETTE = ["#7C5CFF", "#22C55E", "#06B6D4", "#F59E0B", "#EC4899", "#3B82F6", "#A855F7", "#14B8A6"];
+
+      const state = {
+        view: "discovery",
+        userId: "u1",
+        limit: 10,
+        topicFilter: "all",
+        searchQuery: "",
+        users: [],
+        health: null,
+        feed: null,
+        insights: null,
+        catalogPosts: [],
+        catalogFilterTag: null,
+        metrics: null,
+        interactedActions: {},
+        charts: {
+          topicMix: null,
+          anInterest: null,
+          anMix: null,
+          metricsBar: null
+        }
+      };
+
+      const el = (id) => document.getElementById(id);
+
+      function escapeHtml(val) {
+        return String(val ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function topicColor(topic, idx = 0) {
+        const key = String(topic || "").toLowerCase();
+        return TOPIC_COLORS[key] || FALLBACK_PALETTE[idx % FALLBACK_PALETTE.length];
+      }
+
+      function showToast(message, type = "info") {
+        const container = el("toastContainer");
+        if (!container) return;
+        const node = document.createElement("div");
+        node.className = `toast ${type}`;
+        node.textContent = message;
+        container.appendChild(node);
+        setTimeout(() => {
+          node.style.opacity = "0";
+          node.style.transition = "opacity 0.2s ease";
+          setTimeout(() => node.remove(), 220);
+        }, 3200);
+      }
+
+      async function apiFetch(url, options = {}) {
+        const resp = await fetch(url, {
+          headers: { "Content-Type": "application/json", ...(options.headers || {}) },
+          ...options
+        });
+        let data = null;
+        try {
+          data = await resp.json();
+        } catch (_) {
+          data = null;
+        }
+        if (!resp.ok) {
+          const detail = data && data.detail
+            ? (typeof data.detail === "string" ? data.detail : JSON.stringify(data.detail))
+            : `Request failed (${resp.status})`;
+          throw new Error(detail);
+        }
+        return data;
+      }
+
+      function formatRelativeTime(isoString) {
+        if (!isoString) return "recently";
+        const ts = Date.parse(isoString);
+        if (Number.isNaN(ts)) return String(isoString);
+        const now = Date.parse("2026-12-15T11:30:00Z");
+        const diffSec = Math.max(0, Math.floor((now - ts) / 1000));
+        if (diffSec < 60) return "just now";
+        const mins = Math.floor(diffSec / 60);
+        if (mins < 60) return `${mins}m ago`;
+        const hrs = Math.floor(mins / 60);
+        if (hrs < 24) return `${hrs}h ago`;
+        const days = Math.floor(hrs / 24);
+        if (days <= 30) return `${days}d ago`;
+        return new Date(ts).toLocaleDateString();
+      }
+
+      function normalizeInterests(raw) {
+        if (!raw) return [];
+        if (Array.isArray(raw)) {
+          return raw
+            .map((item) => {
+              if (typeof item === "string") return { tag: item, weight: 1.0 };
+              return { tag: String(item.tag || ""), weight: Number(item.weight ?? 0) };
+            })
+            .filter((x) => x.tag);
+        }
+        if (typeof raw === "object") {
+          return Object.entries(raw)
+            .map(([tag, weight]) => ({ tag, weight: Number(weight ?? 0) }))
+            .sort((a, b) => b.weight - a.weight);
+        }
+        return [];
+      }
+
+      function pickMetric(obj, keys, fallback = null) {
+        if (!obj || typeof obj !== "object") return fallback;
+        for (const k of keys) {
+          if (obj[k] !== undefined && obj[k] !== null) return obj[k];
+        }
+        return fallback;
+      }
+
+      function getChartColors() {
+        const isLight = document.documentElement.getAttribute("data-theme") === "light";
+        return {
+          text: isLight ? "#475569" : "#94A3B8",
+          grid: isLight ? "rgba(15, 23, 42, 0.07)" : "rgba(255, 255, 255, 0.07)",
+          surface: isLight ? "#FFFFFF" : "#131622"
+        };
+      }
+
+      // Theme management
+      function applyTheme(theme) {
+        document.documentElement.setAttribute("data-theme", theme);
+        try {
+          localStorage.setItem("scd_theme", theme);
+        } catch (_) {}
+        const sun = el("themeIconSun");
+        const moon = el("themeIconMoon");
+        if (sun && moon) {
+          sun.style.display = theme === "dark" ? "block" : "none";
+          moon.style.display = theme === "light" ? "block" : "none";
+        }
+        renderTopicMix(state.insights);
+        if (state.view === "analytics") renderAnalyticsView();
+        if (state.view === "metrics" && state.metrics) renderMetricsView();
+      }
+
+      function initTheme() {
+        let saved = "light";
+        try {
+          saved = localStorage.getItem("scd_theme") || "light";
+        } catch (_) {}
+        applyTheme(saved === "dark" ? "dark" : "light");
+      }
+
+      // Health & Users
+      async function loadHealth() {
+        try {
+          const data = await apiFetch("/health");
+          state.health = data;
+          const dot = el("healthDot");
+          const txt = el("healthText");
+          if (dot) dot.classList.remove("offline");
+          if (txt) {
+            txt.textContent = `Live · mode: ${data.mode || "tags"} · ${data.posts ?? 0} posts`;
+          }
+        } catch (err) {
+          const dot = el("healthDot");
+          const txt = el("healthText");
+          if (dot) dot.classList.add("offline");
+          if (txt) txt.textContent = "API Offline";
+        }
+      }
+
+      async function loadUsers() {
+        let users = [];
+        try {
+          const data = await apiFetch("/users");
+          users = Array.isArray(data) ? data : (Array.isArray(data?.users) ? data.users : []);
+        } catch (_) {
+          // Fallback probing u1..u6 if /users list is unavailable
+          const probed = await Promise.allSettled(
+            ["u1", "u2", "u3", "u4", "u5", "u6"].map((uid) => apiFetch(`/users/${uid}`))
+          );
+          users = probed.filter((r) => r.status === "fulfilled").map((r) => r.value);
+        }
+        state.users = users;
+        const picker = el("userPicker");
+        if (!picker) return;
+        picker.innerHTML = "";
+        if (users.length === 0) {
+          const opt = document.createElement("option");
+          opt.value = state.userId;
+          opt.textContent = state.userId;
+          picker.appendChild(opt);
+          return;
+        }
+        const exists = users.some((u) => u.id === state.userId);
+        if (!exists) state.userId = users[0].id;
+        users.forEach((u) => {
+          const opt = document.createElement("option");
+          opt.value = u.id;
+          const label = u.name ? `${u.id} · ${u.name}` : u.id;
+          opt.textContent = label;
+          if (u.id === state.userId) opt.selected = true;
+          picker.appendChild(opt);
+        });
+      }
+
+      async function loadFeedAndInsights() {
+        const uid = state.userId;
+        try {
+          const [feedData, insightsData] = await Promise.all([
+            apiFetch(`/feed/${encodeURIComponent(uid)}?limit=${state.limit}`),
+            apiFetch(`/users/${encodeURIComponent(uid)}/insights`)
+          ]);
+          state.feed = feedData;
+          state.insights = insightsData;
+          if (state.topicFilter !== "all" || state.searchQuery.trim() !== "") {
+            await loadCatalogPostsIfNeeded();
+          }
+          renderFeed();
+          renderInsights();
+          if (state.view === "analytics") renderAnalyticsView();
+        } catch (err) {
+          showToast(err.message || "Failed to load feed", "error");
+        }
+      }
+
+      async function loadCatalogPostsIfNeeded() {
+        const tag = state.topicFilter !== "all" ? state.topicFilter : "";
+        if (state.catalogPosts.length > 0 && state.catalogFilterTag === tag) {
+          return;
+        }
+        const limit = tag ? 40 : 240;
+        const qs = tag ? `?tag=${encodeURIComponent(tag)}&limit=${limit}` : `?limit=${limit}`;
+        try {
+          const posts = await apiFetch(`/posts${qs}`);
+          state.catalogPosts = Array.isArray(posts) ? posts : [];
+          state.catalogFilterTag = tag;
+        } catch (_) {
+          state.catalogPosts = [];
+          state.catalogFilterTag = null;
+        }
+      }
+
+      // Render Feed Cards
+      function renderFeed() {
+        const container = el("feedList");
+        const ctxLabel = el("feedContextLabel");
+        if (!container) return;
+
+        const userObj = state.users.find((u) => u.id === state.userId);
+        const userName = userObj?.name || state.userId;
+        const items = Array.isArray(state.feed?.items) ? state.feed.items : [];
+        const activeTrending = new Set((state.insights?.trending || []).map((t) => String(t).toLowerCase()));
+
+        if (ctxLabel) {
+          ctxLabel.textContent = `Ranked for ${userName} (${state.userId}) · ${items.length} items · mode: ${state.feed?.mode || "tags"}`;
+        }
+
+        const q = state.searchQuery.trim().toLowerCase();
+        const topic = state.topicFilter.toLowerCase();
+
+        const matchesFilter = (item) => {
+          const tags = Array.isArray(item.tags) ? item.tags.map((t) => String(t).toLowerCase()) : [];
+          const title = String(item.title || "").toLowerCase();
+          const author = String(item.author || "").toLowerCase();
+          const topicOk = topic === "all" || tags.includes(topic);
+          const qOk = !q || title.includes(q) || author.includes(q) || tags.some((t) => t.includes(q));
+          return topicOk && qOk;
+        };
+
+        const filteredFeed = items.filter(matchesFilter);
+        let html = "";
+
+        if (filteredFeed.length > 0) {
+          html += filteredFeed.map((item) => buildFeedCardHtml(item, activeTrending, false)).join("");
+        } else if (topic === "all" && !q) {
+          html += `<div class="empty-state">No feed items returned for this user.</div>`;
+        }
+
+        // If filtered by topic or search, also offer catalog matches below so users can easily train new interests (e.g. E8: like 4 gaming posts)
+        if (topic !== "all" || q) {
+          const feedIds = new Set(filteredFeed.map((i) => i.post_id));
+          const extraMatches = (state.catalogPosts || [])
+            .filter((p) => !feedIds.has(p.id) && matchesFilter(p))
+            .slice(0, 12);
+
+          if (filteredFeed.length === 0 && extraMatches.length === 0) {
+            html += `<div class="empty-state">No posts matched your filter. Try clearing search or selecting "All".</div>`;
+          } else if (extraMatches.length > 0) {
+            html += `
+              <div class="catalog-divider">
+                <span>Catalog matches (${extraMatches.length} more${topic !== "all" ? ` in ${escapeHtml(topic)}` : ""}) — Like posts to adapt ${escapeHtml(state.userId)}'s feed!</span>
+                <button type="button" class="btn" style="padding:3px 9px;font-size:11px;" data-reset-filter="1">Back to All</button>
+              </div>
+            `;
+            html += extraMatches
+              .map((p) =>
+                buildFeedCardHtml(
+                  {
+                    rank: "—",
+                    post_id: p.id,
+                    title: p.title,
+                    tags: p.tags,
+                    author: p.author,
+                    likes: p.likes,
+                    created_at: p.created_at,
+                    score: null,
+                    reason: `Catalog match (${(p.tags && p.tags[0]) || "topic"})`
+                  },
+                  activeTrending,
+                  true
+                )
+              )
+              .join("");
+          }
+        }
+
+        container.innerHTML = html;
+      }
+
+      function buildFeedCardHtml(item, activeTrending, isCatalogItem) {
+        const postId = item.post_id || item.id || "";
+        const rankNum = item.rank;
+        const isTop3 = typeof rankNum === "number" && rankNum <= 3;
+        const tags = Array.isArray(item.tags) ? item.tags : [];
+        const reason = String(item.reason || "Recommended for you");
+        const reasonLower = reason.toLowerCase();
+        const isExplore = !isCatalogItem && (reasonLower.includes("explore") || reasonLower.includes("something new"));
+        const isTrending = reasonLower.includes("trending") || tags.some((t) => activeTrending.has(String(t).toLowerCase()));
+        const scoreVal = item.score !== null && item.score !== undefined ? Number(item.score) : null;
+        const scorePct = scoreVal !== null ? Math.max(0, Math.min(100, Math.round(scoreVal * 100))) : 0;
+        const lastAct = state.interactedActions[`${state.userId}:${postId}`] || "";
+
+        const cardClasses = [
+          "feed-card",
+          isExplore ? "is-explore" : "",
+          isTrending ? "is-trending" : ""
+        ].filter(Boolean).join(" ");
+
+        return `
+          <article class="${cardClasses}" data-post-id="${escapeHtml(postId)}">
+            <div class="rank-badge ${isTop3 ? "top3" : ""}">${typeof rankNum === "number" ? `#${rankNum}` : "•"}</div>
+            <div class="feed-card-body">
+              <div class="feed-card-top">
+                <h3 class="feed-card-title">${escapeHtml(item.title || "Untitled post")}</h3>
+                ${
+                  scoreVal !== null
+                    ? `<div class="score-meter" title="Hybrid relevance score">
+                        <div class="score-bar-track"><div class="score-bar-fill" style="width:${scorePct}%"></div></div>
+                        <span class="score-num">${scoreVal.toFixed(3)}</span>
+                      </div>`
+                    : `<span class="tag-chip" style="cursor:default">Catalog</span>`
+                }
+              </div>
+
+              <div class="feed-meta">
+                <span>@${escapeHtml(item.author || "creator")}</span>
+                <span class="meta-dot">•</span>
+                <span>${escapeHtml(formatRelativeTime(item.created_at))}</span>
+                <span class="meta-dot">•</span>
+                <span>♥ ${Number(item.likes ?? 0)}</span>
+                <span class="meta-dot">•</span>
+                <span title="Shares">↗ ${Number(item.shares ?? 0)}</span>
+                <span class="meta-dot">•</span>
+                <span title="Saves">▣ ${Number(item.saves ?? 0)}</span>
+                <span class="meta-dot">•</span>
+                <span title="Views">◉ ${Number(item.views ?? 0)}</span>
+                <span class="meta-dot">•</span>
+                <span style="font-family:var(--font-mono)">${escapeHtml(postId)}</span>
+              </div>
+
+              <div class="feed-badges-tags">
+                ${isTrending ? `<span class="special-badge badge-trending">⚡ Trending</span>` : ""}
+                ${isExplore ? `<span class="special-badge badge-explore">✦ Explore Slot</span>` : ""}
+                ${tags.map((t) => `<button type="button" class="tag-chip" data-tag-click="${escapeHtml(t)}">#${escapeHtml(t)}</button>`).join("")}
+              </div>
+
+              <div class="feed-card-bottom">
+                <span class="reason-chip">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+                  ${escapeHtml(reason)}
+                </span>
+                <div class="action-group">
+                  <button type="button" class="action-btn like ${lastAct === "like" ? "active" : ""}" data-interact="like" data-post-id="${escapeHtml(postId)}">
+                    ♥ Like
+                  </button>
+                  <button type="button" class="action-btn like ${lastAct === "share" ? "active" : ""}" data-interact="share" data-post-id="${escapeHtml(postId)}">
+                    ↗ Share
+                  </button>
+                  <button type="button" class="action-btn like ${lastAct === "save" ? "active" : ""}" data-interact="save" data-post-id="${escapeHtml(postId)}">
+                    ▣ Save
+                  </button>
+                  <button type="button" class="action-btn view ${lastAct === "view" ? "active" : ""}" data-interact="view" data-post-id="${escapeHtml(postId)}" title="Simulate 12s dwell time (soft like)">
+                    ✓ Dwell 12s
+                  </button>
+                  <button type="button" class="action-btn skip ${lastAct === "skip" ? "active" : ""}" data-interact="skip" data-post-id="${escapeHtml(postId)}">
+                    ✕ Skip
+                  </button>
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      }
+
+      // Render Insights Panel
+      function renderInsights() {
+        const ins = state.insights || {};
+        const interests = normalizeInterests(ins.interests);
+        const mix = ins.feed_topic_mix || {};
+        const mixEntries = Object.entries(mix);
+        const maxPerTopic = mixEntries.reduce((m, [, v]) => Math.max(m, Number(v || 0)), 0);
+        const feedItems = Array.isArray(state.feed?.items) ? state.feed.items : [];
+        const top10 = feedItems.slice(0, 10);
+        const avgScore = top10.length
+          ? top10.reduce((sum, it) => sum + Number(it.score ?? 0), 0) / top10.length
+          : 0;
+        const avgPct = Math.max(0, Math.min(100, Math.round(avgScore * 100)));
+
+        // KPI Strip
+        const topInt = interests[0];
+        el("kpiTopInterest").textContent = topInt ? topInt.tag : "Cold Start";
+        el("kpiTopWeight").textContent = topInt ? topInt.weight.toFixed(2) : "0.00";
+        el("kpiDiversityVal").textContent = `Max ${maxPerTopic || 0}/3`;
+        const divBadge = el("kpiDiversityBadge");
+        if (maxPerTopic <= 3) {
+          divBadge.className = "delta-badge delta-up";
+          divBadge.textContent = "✓ Cap Met";
+        } else {
+          divBadge.className = "delta-badge delta-down";
+          divBadge.textContent = "! Exceeded";
+        }
+        el("kpiMatchScore").textContent = `${avgPct}%`;
+        el("kpiMatchBadge").textContent = `Top ${top10.length || 10}`;
+
+        // Profile Card
+        const userObj = state.users.find((u) => u.id === state.userId);
+        const uName = userObj?.name || state.userId;
+        const initials = uName
+          .split(/\s+/)
+          .filter(Boolean)
+          .slice(0, 2)
+          .map((w) => w[0].toUpperCase())
+          .join("") || state.userId.toUpperCase();
+        el("profileInitials").textContent = initials;
+        el("profileName").textContent = uName;
+        el("profileIdLabel").textContent = `@${state.userId}`;
+        const badge = el("profileAdaptedBadge");
+        if (interests.length === 0) {
+          badge.className = "ai-badge cold";
+          badge.textContent = "Cold Start";
+        } else {
+          badge.className = "ai-badge";
+          badge.textContent = "AI Adapted";
+        }
+
+        // Dashed Interest Pills
+        const dashedBox = el("dashedInterests");
+        if (interests.length === 0) {
+          dashedBox.innerHTML = `<span class="dashed-tag">No prior interests — using popular &amp; trending signals</span>`;
+        } else {
+          dashedBox.innerHTML = interests
+            .slice(0, 6)
+            .map((it) => `<span class="dashed-tag">${escapeHtml(it.tag)} <strong>${it.weight.toFixed(2)}</strong></span>`)
+            .join("");
+        }
+
+        // Interest Weight Bars
+        const barsBox = el("interestBars");
+        const maxWeight = interests.reduce((m, it) => Math.max(m, it.weight), 0.01);
+        if (interests.length === 0) {
+          barsBox.innerHTML = `<div class="card-subtitle" style="margin-bottom:4px;">Like posts on the left to build ${escapeHtml(state.userId)}'s live interest profile.</div>`;
+        } else {
+          barsBox.innerHTML = interests
+            .slice(0, 6)
+            .map((it, idx) => {
+              const pct = Math.max(6, Math.min(100, Math.round((it.weight / Math.max(1, maxWeight)) * 100)));
+              const c = topicColor(it.tag, idx);
+              return `
+                <div class="ibar-row">
+                  <span class="ibar-label">${escapeHtml(it.tag)}</span>
+                  <div class="ibar-track"><div class="ibar-fill" style="width:${pct}%;background:${c}"></div></div>
+                  <span class="ibar-val">${it.weight.toFixed(2)}</span>
+                </div>
+              `;
+            })
+            .join("");
+        }
+
+        // Latest Change Gradient Banner
+        const changeText = ins.latest_change || "No recent preference shifts yet.";
+        el("latestChangeText").textContent = changeText;
+        const filledCount = Math.min(8, Math.max(2, Math.round((avgPct / 100) * 8)));
+        el("aiSegments").innerHTML = Array.from({ length: 8 }, (_, i) =>
+          `<span class="ai-seg ${i < filledCount ? "filled" : ""}"></span>`
+        ).join("");
+
+        // Topic Mix Chart & Table
+        renderTopicMix(ins);
+
+        // Trending Pills
+        const trending = Array.isArray(ins.trending) ? ins.trending : [];
+        const tBox = el("trendingPills");
+        if (trending.length === 0) {
+          tBox.innerHTML = `<span class="card-subtitle">Nothing trending yet. Like, share or save posts, or simulate live activity.</span>`;
+        } else {
+          const scoreOf = {};
+          (ins.trending_scores || []).forEach((r) => { scoreOf[r.tag] = r; });
+          tBox.innerHTML = trending
+            .map((t) => {
+              const r = scoreOf[t];
+              const extra = r ? ` <small>${r.people} people · ${r.score}</small>` : "";
+              return `<span class="trending-pill">⚡ ${escapeHtml(t)}${extra}</span>`;
+            })
+            .join("");
+        }
+
+        // Recent Activity Timeline
+        const activity = Array.isArray(ins.recent_activity) ? ins.recent_activity : [];
+        el("activityCountLabel").textContent = `${activity.length} events`;
+        const actBox = el("activityList");
+        if (activity.length === 0) {
+          actBox.innerHTML = `<div class="empty-state" style="padding:14px;">No recent activity yet. Click Like, Dwell, or Skip on any post!</div>`;
+        } else {
+          actBox.innerHTML = activity.slice(0, 12).map(buildActivityItemHtml).join("");
+        }
+      }
+
+      function buildActivityItemHtml(act) {
+        const action = String(act.action || "event").toLowerCase();
+        const iconMap = {
+          like: { cls: "like", glyph: "♥", label: "Liked" },
+          skip: { cls: "skip", glyph: "✕", label: "Skipped" },
+          view: { cls: "view", glyph: "✓", label: act.dwell_seconds ? `Viewed (${act.dwell_seconds}s)` : "Viewed" },
+          trending: { cls: "trending", glyph: "⚡", label: "Trending updated" }
+        };
+        const meta = iconMap[action] || { cls: "view", glyph: "•", label: action };
+        const title = act.title || (Array.isArray(act.tags) ? act.tags.join(", ") : act.post_id || "Update");
+        const timeStr = act.timestamp ? formatRelativeTime(act.timestamp) : (act.post_id ? String(act.post_id) : "");
+
+        return `
+          <div class="activity-item">
+            <div class="activity-icon ${meta.cls}">${meta.glyph}</div>
+            <div class="activity-body">
+              <div class="activity-head">
+                <span>${escapeHtml(meta.label)}</span>
+                <span class="card-subtitle" style="font-family:var(--font-mono)">${escapeHtml(timeStr)}</span>
+              </div>
+              <div class="activity-title" title="${escapeHtml(title)}">${escapeHtml(title)}</div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderTopicMix(ins) {
+        if (!ins) return;
+        const mix = ins.feed_topic_mix || {};
+        const entries = Object.entries(mix).sort((a, b) => Number(b[1]) - Number(a[1]));
+        const total = entries.reduce((s, [, v]) => s + Number(v || 0), 0);
+        const maxVal = entries.reduce((m, [, v]) => Math.max(m, Number(v || 0)), 0);
+
+        el("mixCenterNum").textContent = String(total);
+        const badge = el("mixCapBadge");
+        if (maxVal <= 3) {
+          badge.className = "delta-badge delta-up";
+          badge.textContent = "Cap ≤ 3 ✓";
+        } else {
+          badge.className = "delta-badge delta-down";
+          badge.textContent = `Max ${maxVal} > 3`;
+        }
+
+        const listBox = el("topicMixList");
+        if (entries.length === 0) {
+          listBox.innerHTML = `<div class="card-subtitle">No topic mix data available.</div>`;
+        } else {
+          listBox.innerHTML = entries
+            .map(([topic, count], idx) => {
+              const c = topicColor(topic, idx);
+              const n = Number(count || 0);
+              return `
+                <div class="topic-row">
+                  <span class="topic-slash-badge"><span class="topic-slash" style="color:${c}">/</span> ${escapeHtml(topic)}</span>
+                  <span class="${n <= 3 ? "cap-ok" : "cap-warn"}">${n} ${n <= 3 ? "✓" : "!"}</span>
+                </div>
+              `;
+            })
+            .join("");
+        }
+
+        const chartBox = el("mixChartBox");
+        const canvas = el("topicMixChart");
+        if (typeof Chart === "undefined") {
+          if (chartBox) chartBox.style.display = "none";
+          return;
+        }
+        if (chartBox) chartBox.style.display = "block";
+        if (!canvas) return;
+
+        const labels = entries.map(([t]) => t);
+        const values = entries.map(([, v]) => Number(v || 0));
+        const colors = labels.map((t, i) => topicColor(t, i));
+        const themeColors = getChartColors();
+
+        if (state.charts.topicMix) state.charts.topicMix.destroy();
+        state.charts.topicMix = new Chart(canvas.getContext("2d"), {
+          type: "doughnut",
+          data: {
+            labels,
+            datasets: [{
+              data: values.length ? values : [1],
+              backgroundColor: colors.length ? colors : ["#64748B"],
+              borderColor: themeColors.surface,
+              borderWidth: 2
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: "68%",
+            plugins: {
+              legend: { display: false },
+              tooltip: { enabled: values.length > 0 }
+            }
+          }
+        });
+      }
+
+      // View 2: Expanded Analytics & Insights
+      function renderAnalyticsView() {
+        const ins = state.insights || {};
+        const interests = normalizeInterests(ins.interests);
+        const mix = ins.feed_topic_mix || {};
+        const mixEntries = Object.entries(mix).sort((a, b) => Number(b[1]) - Number(a[1]));
+        const maxTopic = mixEntries.reduce((m, [, v]) => Math.max(m, Number(v || 0)), 0);
+        const userObj = state.users.find((u) => u.id === state.userId);
+        const top10 = (state.feed?.items || []).slice(0, 10);
+        const avgScore = top10.length
+          ? top10.reduce((s, it) => s + Number(it.score ?? 0), 0) / top10.length
+          : 0;
+        const avgPct = Math.max(0, Math.min(100, Math.round(avgScore * 100)));
+
+        el("anUserName").textContent = userObj?.name || state.userId;
+        el("anUserId").textContent = `@${state.userId}`;
+        el("anInterestCount").textContent = String(interests.length);
+        el("anTopTag").textContent = interests[0] ? `${interests[0].tag} (${interests[0].weight.toFixed(2)})` : "Cold Start";
+        el("anDiversityMax").textContent = `${maxTopic} / 3`;
+        const anDiv = el("anDiversityStatus");
+        anDiv.className = maxTopic <= 3 ? "delta-badge delta-up" : "delta-badge delta-down";
+        anDiv.textContent = maxTopic <= 3 ? "Cap Held ✓" : "Cap Exceeded";
+        el("anAvgScore").textContent = `${avgPct}%`;
+        el("anLatestChange").textContent = ins.latest_change || "No recent shifts recorded.";
+
+        // Segmented Quality Gauge SVG (Image 2 style)
+        renderQualityGauge(avgPct);
+
+        // Topics Table & Activity
+        el("anTopicsTable").innerHTML = mixEntries.length
+          ? mixEntries
+              .map(([t, cnt], idx) => `
+                <div class="topic-row">
+                  <span class="topic-slash-badge"><span class="topic-slash" style="color:${topicColor(t, idx)}">/</span> ${escapeHtml(t)}</span>
+                  <span class="${Number(cnt) <= 3 ? "cap-ok" : "cap-warn"}">${Number(cnt)} posts in top 10 (≤ 3)</span>
+                </div>
+              `)
+              .join("")
+          : `<div class="card-subtitle">No topic mix data available.</div>`;
+
+        const activity = Array.isArray(ins.recent_activity) ? ins.recent_activity : [];
+        el("anActivityList").innerHTML = activity.length
+          ? activity.map(buildActivityItemHtml).join("")
+          : `<div class="empty-state">No recent activity yet.</div>`;
+
+        // Charts
+        const themeColors = getChartColors();
+        if (typeof Chart !== "undefined") {
+          const c1 = el("anInterestChart");
+          if (c1) {
+            if (state.charts.anInterest) state.charts.anInterest.destroy();
+            const topInts = interests.slice(0, 10);
+            state.charts.anInterest = new Chart(c1.getContext("2d"), {
+              type: "bar",
+              data: {
+                labels: topInts.map((i) => i.tag),
+                datasets: [{
+                  label: "Interest Weight",
+                  data: topInts.map((i) => Number(i.weight.toFixed(3))),
+                  backgroundColor: topInts.map((i, idx) => topicColor(i.tag, idx)),
+                  borderRadius: 8
+                }]
+              },
+              options: {
+                indexAxis: "y",
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                  x: { beginAtZero: true, grid: { color: themeColors.grid }, ticks: { color: themeColors.text } },
+                  y: { grid: { display: false }, ticks: { color: themeColors.text } }
+                }
+              }
+            });
+          }
+
+          const c2 = el("anMixChart");
+          if (c2) {
+            if (state.charts.anMix) state.charts.anMix.destroy();
+            state.charts.anMix = new Chart(c2.getContext("2d"), {
+              type: "bar",
+              data: {
+                labels: mixEntries.map(([t]) => t),
+                datasets: [
+                  {
+                    label: "Posts in Top 10",
+                    data: mixEntries.map(([, v]) => Number(v)),
+                    backgroundColor: mixEntries.map(([t], idx) => topicColor(t, idx)),
+                    borderRadius: 8
+                  }
+                ]
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                  y: { beginAtZero: true, suggestedMax: 4, ticks: { stepSize: 1, color: themeColors.text }, grid: { color: themeColors.grid } },
+                  x: { ticks: { color: themeColors.text }, grid: { display: false } }
+                }
+              }
+            });
+          }
+        }
+      }
+
+      function renderQualityGauge(pct) {
+        const wrap = el("qualityGaugeWrap");
+        if (!wrap) return;
+        const segments = 16;
+        const filled = Math.round((pct / 100) * segments);
+        const cx = 120;
+        const cy = 110;
+        const rInner = 66;
+        const rOuter = 94;
+        let paths = "";
+        for (let i = 0; i < segments; i++) {
+          const a1 = Math.PI + (i / segments) * Math.PI + 0.03;
+          const a2 = Math.PI + ((i + 1) / segments) * Math.PI - 0.03;
+          const x1 = cx + rOuter * Math.cos(a1);
+          const y1 = cy + rOuter * Math.sin(a1);
+          const x2 = cx + rOuter * Math.cos(a2);
+          const y2 = cy + rOuter * Math.sin(a2);
+          const x3 = cx + rInner * Math.cos(a2);
+          const y3 = cy + rInner * Math.sin(a2);
+          const x4 = cx + rInner * Math.cos(a1);
+          const y4 = cy + rInner * Math.sin(a1);
+          const color = i < filled ? "#8B5CF6" : "rgba(148, 163, 184, 0.22)";
+          paths += `<path d="M ${x1.toFixed(1)} ${y1.toFixed(1)} A ${rOuter} ${rOuter} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)} L ${x3.toFixed(1)} ${y3.toFixed(1)} A ${rInner} ${rInner} 0 0 0 ${x4.toFixed(1)} ${y4.toFixed(1)} Z" fill="${color}"/>`;
+        }
+        wrap.innerHTML = `
+          <svg width="240" height="130" viewBox="0 0 240 130" aria-label="Match quality gauge ${pct}%">
+            ${paths}
+            <text x="120" y="94" text-anchor="middle" fill="currentColor" font-size="28" font-weight="800">${pct}%</text>
+            <text x="120" y="114" text-anchor="middle" fill="var(--text-secondary)" font-size="12" font-weight="600">Average Match Score</text>
+          </svg>
+        `;
+      }
+
+      // View 3: Metrics / Evaluation
+      async function loadMetrics(force = false) {
+        if (state.metrics && !force) {
+          renderMetricsView();
+          return;
+        }
+        try {
+          state.metrics = await apiFetch("/metrics");
+          renderMetricsView();
+        } catch (err) {
+          showToast(err.message || "Failed to load /metrics", "error");
+        }
+      }
+
+      function renderMetricsView() {
+        const m = state.metrics;
+        if (!m) return;
+        const hyb = m.hybrid || {};
+        const base = m.baseline || {};
+
+        const hp = Number(pickMetric(hyb, ["precision_at_10", "Precision@10", "precision@10", "precision"], 0));
+        const bp = Number(pickMetric(base, ["precision_at_10", "Precision@10", "precision@10", "precision"], 0));
+        const hh = Number(pickMetric(hyb, ["hit_rate_at_10", "Hit Rate@10", "hit_rate@10", "hit_rate"], 0));
+        const bh = Number(pickMetric(base, ["hit_rate_at_10", "Hit Rate@10", "hit_rate@10", "hit_rate"], 0));
+        const hn = Number(pickMetric(hyb, ["ndcg_at_10", "NDCG@10", "ndcg@10", "ndcg"], 0));
+        const bn = Number(pickMetric(base, ["ndcg_at_10", "NDCG@10", "ndcg@10", "ndcg"], 0));
+        const adaptSpeed = pickMetric(hyb, ["adaptation_speed", "Adaptation speed", "adaptation_likes"], null)
+          ?? pickMetric(m.adaptation_test, ["likes_needed", "adaptation_speed", "likes"], 4);
+
+        el("mPrecision").textContent = hp.toFixed(3);
+        el("mPrecisionDiff").textContent = `${hp >= bp ? "+" : ""}${(hp - bp).toFixed(3)} vs base`;
+        el("mPrecisionBase").textContent = `Baseline: ${bp.toFixed(3)}`;
+
+        el("mHitRate").textContent = hh.toFixed(3);
+        el("mHitRateDiff").textContent = `${hh >= bh ? "+" : ""}${(hh - bh).toFixed(3)} vs base`;
+        el("mHitRateBase").textContent = `Baseline: ${bh.toFixed(3)}`;
+
+        el("mNdcg").textContent = hn.toFixed(3);
+        el("mNdcgDiff").textContent = `${hn >= bn ? "+" : ""}${(hn - bn).toFixed(3)} vs base`;
+        el("mNdcgBase").textContent = `Baseline: ${bn.toFixed(3)}`;
+
+        el("mAdaptSpeed").textContent = adaptSpeed !== null ? `${adaptSpeed} likes` : "≤ 4 likes";
+
+        const targetsMet = Boolean(m.targets_met ?? (hp >= 0.7 && hn >= 0.75));
+        const tBadge = el("metricsTargetsBadge");
+        tBadge.className = targetsMet ? "delta-badge delta-up" : "delta-badge delta-down";
+        tBadge.textContent = targetsMet ? "✓ SRS Targets Met (P@10 ≥ 0.70, NDCG ≥ 0.75)" : "Targets Pending";
+
+        // Chosen weights
+        const weights = m.chosen_weights || {};
+        const wGrid = el("chosenWeightsGrid");
+        const wEntries = Object.entries(weights);
+        wGrid.innerHTML = wEntries.length
+          ? wEntries
+              .map(
+                ([k, v]) => `
+                  <div class="weight-box">
+                    <div class="weight-name">${escapeHtml(k)}</div>
+                    <div class="weight-val">${Number(v).toFixed(3)}</div>
+                  </div>
+                `
+              )
+              .join("")
+          : `<div class="card-subtitle">No weight info returned.</div>`;
+
+        // Adaptation Test
+        const adapt = m.adaptation_test || {};
+        const passed = Boolean(adapt.passed ?? adapt.pass ?? adapt.ok ?? false);
+        const aBadge = el("adaptTestStatusBadge");
+        aBadge.className = passed ? "delta-badge delta-up" : "delta-badge delta-down";
+        aBadge.textContent = passed ? "✓ PASS" : "FAIL";
+
+        const beforeMix = adapt.before_topic_mix || adapt.before_mix || adapt.before || {};
+        const afterMix = adapt.after_topic_mix || adapt.after_mix || adapt.after || {};
+        const gamingAfter = afterMix.gaming ?? adapt.gaming_count_after ?? adapt.gaming_in_top10 ?? "—";
+        el("adaptTestSummary").textContent = `Gaming posts in u1 top 10 after 4 gaming likes: ${gamingAfter} (cap ≤ 3 enforced)`;
+
+        const topics = Array.from(new Set([...Object.keys(beforeMix), ...Object.keys(afterMix)]));
+        el("adaptTestBreakdown").innerHTML = topics.length
+          ? topics
+              .map((t, idx) => `
+                <div class="topic-row">
+                  <span class="topic-slash-badge"><span class="topic-slash" style="color:${topicColor(t, idx)}">/</span> ${escapeHtml(t)}</span>
+                  <span style="font-family:var(--font-mono);font-size:12px;">
+                    Before: <strong>${Number(beforeMix[t] ?? 0)}</strong> → After: <strong>${Number(afterMix[t] ?? 0)}</strong>
+                  </span>
+                </div>
+              `)
+              .join("")
+          : `<div class="card-subtitle">${escapeHtml(JSON.stringify(adapt))}</div>`;
+
+        // Grouped Bar Chart
+        const canvas = el("metricsBarChart");
+        const themeColors = getChartColors();
+        if (typeof Chart !== "undefined" && canvas) {
+          if (state.charts.metricsBar) state.charts.metricsBar.destroy();
+          state.charts.metricsBar = new Chart(canvas.getContext("2d"), {
+            type: "bar",
+            data: {
+              labels: ["Precision@10", "Hit Rate@10", "NDCG@10"],
+              datasets: [
+                {
+                  label: "Hybrid Engine",
+                  data: [hp, hh, hn],
+                  backgroundColor: "#7C5CFF",
+                  borderRadius: 8
+                },
+                {
+                  label: "Popularity Baseline",
+                  data: [bp, bh, bn],
+                  backgroundColor: "rgba(148, 163, 184, 0.45)",
+                  borderRadius: 8
+                }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: { labels: { color: themeColors.text, font: { weight: "600" } } }
+              },
+              scales: {
+                y: { beginAtZero: true, max: 1.0, ticks: { color: themeColors.text }, grid: { color: themeColors.grid } },
+                x: { ticks: { color: themeColors.text }, grid: { display: false } }
+              }
+            }
+          });
+        } else if (typeof Chart === "undefined") {
+          el("metricsChartWrap").innerHTML = `
+            <div class="fallback-bars">
+              <div class="topic-row"><span>Precision@10</span><span>Hybrid ${hp.toFixed(3)} vs Base ${bp.toFixed(3)}</span></div>
+              <div class="topic-row"><span>Hit Rate@10</span><span>Hybrid ${hh.toFixed(3)} vs Base ${bh.toFixed(3)}</span></div>
+              <div class="topic-row"><span>NDCG@10</span><span>Hybrid ${hn.toFixed(3)} vs Base ${bn.toFixed(3)}</span></div>
+            </div>
+          `;
+        }
+      }
+
+      // Actions: Interact, Trending, Reset, Create User
+      async function handleInteract(postId, action, btnEl) {
+        if (!postId || !action) return;
+        const card = btnEl.closest(".feed-card");
+        const buttons = card ? card.querySelectorAll("button[data-interact]") : [];
+        buttons.forEach((b) => { b.disabled = true; });
+        try {
+          const payload = {
+            user_id: state.userId,
+            post_id: postId,
+            action
+          };
+          if (action === "view") payload.dwell_seconds = 12;
+          await apiFetch("/interact", {
+            method: "POST",
+            body: JSON.stringify(payload)
+          });
+          state.interactedActions[`${state.userId}:${postId}`] = action;
+          const verb = { like: "Liked", skip: "Skipped", share: "Shared", save: "Saved" }[action] || "Viewed (12s dwell)";
+          showToast(`${verb} ${postId} — feed & insights updated`, "success");
+          await loadFeedAndInsights();
+        } catch (err) {
+          showToast(err.message || "Interaction failed", "error");
+        } finally {
+          buttons.forEach((b) => { b.disabled = false; });
+        }
+      }
+
+      async function updateTrendingTags(tags) {
+        try {
+          const clean = tags.map((t) => t.trim().toLowerCase()).filter(Boolean);
+          await apiFetch("/trending", {
+            method: "POST",
+            body: JSON.stringify({ tags: clean })
+          });
+          showToast(clean.length ? `Trending set: ${clean.join(", ")}` : "Trending tags cleared", "success");
+          await loadFeedAndInsights();
+        } catch (err) {
+          showToast(err.message || "Failed to update trending", "error");
+        }
+      }
+
+      function setTopicFilter(topic) {
+        state.topicFilter = topic || "all";
+        document.querySelectorAll("#topicPills .topic-pill").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.topic === state.topicFilter);
+        });
+        const chip = el("activeTopicChip");
+        const chipTxt = el("activeTopicChipText");
+        if (state.topicFilter === "all") {
+          chip.style.display = "none";
+        } else {
+          chip.style.display = "inline-flex";
+          chipTxt.textContent = `Topic: ${state.topicFilter}`;
+        }
+        loadCatalogPostsIfNeeded().then(renderFeed);
+      }
+
+      function switchView(viewName) {
+        state.view = viewName;
+        document.querySelectorAll(".nav-pill").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.view === viewName);
+        });
+        document.querySelectorAll(".view-section").forEach((sec) => {
+          sec.classList.toggle("active", sec.id === `view-${viewName}`);
+        });
+        if (viewName === "analytics") renderAnalyticsView();
+        if (viewName === "metrics") loadMetrics(false);
+      }
+
+      function openNewUserModal() {
+        el("newUserForm").reset();
+        el("newUserError").classList.remove("visible");
+        el("newUserError").textContent = "";
+        el("newUserModal").classList.add("open");
+        el("newUserId").focus();
+      }
+
+      function closeNewUserModal() {
+        el("newUserModal").classList.remove("open");
+      }
+
+      function bindEvents() {
+        document.querySelectorAll(".nav-pill").forEach((btn) => {
+          btn.addEventListener("click", () => switchView(btn.dataset.view));
+        });
+
+        el("themeToggleBtn").addEventListener("click", () => {
+          const cur = document.documentElement.getAttribute("data-theme") || "dark";
+          applyTheme(cur === "dark" ? "light" : "dark");
+        });
+
+        el("userPicker").addEventListener("change", (e) => {
+          state.userId = e.target.value;
+          try { localStorage.setItem("scd_user", state.userId); } catch (_) {}
+          loadFeedAndInsights();
+        });
+
+        el("limitSelect").addEventListener("change", (e) => {
+          state.limit = Number(e.target.value) || 10;
+          loadFeedAndInsights();
+        });
+
+        el("searchInput").addEventListener("input", (e) => {
+          state.searchQuery = e.target.value;
+          el("clearSearchBtn").style.display = state.searchQuery ? "block" : "none";
+          if (state.searchQuery.trim()) {
+            loadCatalogPostsIfNeeded().then(renderFeed);
+          } else {
+            renderFeed();
+          }
+        });
+
+        el("clearSearchBtn").addEventListener("click", () => {
+          state.searchQuery = "";
+          el("searchInput").value = "";
+          el("clearSearchBtn").style.display = "none";
+          renderFeed();
+        });
+
+        el("clearTopicChipBtn").addEventListener("click", () => setTopicFilter("all"));
+
+        document.querySelectorAll("#topicPills .topic-pill").forEach((btn) => {
+          btn.addEventListener("click", () => setTopicFilter(btn.dataset.topic));
+        });
+
+        el("feedList").addEventListener("click", (e) => {
+          const interactBtn = e.target.closest("button[data-interact]");
+          if (interactBtn) {
+            handleInteract(interactBtn.dataset.postId, interactBtn.dataset.interact, interactBtn);
+            return;
+          }
+          const tagBtn = e.target.closest("button[data-tag-click]");
+          if (tagBtn) {
+            const t = tagBtn.dataset.tagClick.toLowerCase();
+            const isTopPill = Array.from(document.querySelectorAll("#topicPills .topic-pill")).some(
+              (p) => p.dataset.topic === t
+            );
+            if (isTopPill) {
+              setTopicFilter(t);
+            } else {
+              state.searchQuery = t;
+              el("searchInput").value = t;
+              el("clearSearchBtn").style.display = "block";
+              loadCatalogPostsIfNeeded().then(renderFeed);
+            }
+            return;
+          }
+          const resetFilterBtn = e.target.closest("button[data-reset-filter]");
+          if (resetFilterBtn) {
+            state.searchQuery = "";
+            el("searchInput").value = "";
+            el("clearSearchBtn").style.display = "none";
+            setTopicFilter("all");
+          }
+        });
+
+        el("simulateBtn").addEventListener("click", () => runSimulation(true));
+        el("autoSimToggle").addEventListener("change", (e) => {
+          if (state.autoSimTimer) { clearInterval(state.autoSimTimer); state.autoSimTimer = null; }
+          if (e.target.checked) state.autoSimTimer = setInterval(() => runSimulation(false), 5000);
+        });
+
+        el("resetBtn").addEventListener("click", async () => {
+          const btn = el("resetBtn");
+          btn.disabled = true;
+          try {
+            await apiFetch("/reset", { method: "POST" });
+            state.interactedActions = {};
+            state.catalogPosts = [];
+            state.catalogFilterTag = null;
+            state.topicFilter = "all";
+            state.searchQuery = "";
+            el("searchInput").value = "";
+            el("clearSearchBtn").style.display = "none";
+            document.querySelectorAll("#topicPills .topic-pill").forEach((p) => {
+              p.classList.toggle("active", p.dataset.topic === "all");
+            });
+            el("activeTopicChip").style.display = "none";
+            await loadHealth();
+            await loadUsers();
+            await loadFeedAndInsights();
+            showToast("Demo reset to seed state", "success");
+          } catch (err) {
+            showToast(err.message || "Reset failed", "error");
+          } finally {
+            btn.disabled = false;
+          }
+        });
+
+        el("refreshMetricsBtn").addEventListener("click", () => loadMetrics(true));
+
+        // Modal bindings
+        el("openNewUserBtn").addEventListener("click", openNewUserModal);
+        el("closeNewUserBtn").addEventListener("click", closeNewUserModal);
+        el("cancelNewUserBtn").addEventListener("click", closeNewUserModal);
+        el("newUserModal").addEventListener("click", (e) => {
+          if (e.target === el("newUserModal")) closeNewUserModal();
+        });
+
+        document.querySelectorAll(".modal-tag-add").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const inp = el("newUserInterests");
+            const cur = inp.value.split(",").map((s) => s.trim()).filter(Boolean);
+            const tag = btn.dataset.tag;
+            if (!cur.includes(tag)) cur.push(tag);
+            inp.value = cur.join(", ");
+          });
+        });
+
+        el("newUserForm").addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const errBox = el("newUserError");
+          errBox.classList.remove("visible");
+          const submitBtn = el("submitNewUserBtn");
+          submitBtn.disabled = true;
+
+          const uid = el("newUserId").value.trim() || null;
+          const name = el("newUserName").value.trim() || null;
+          const tags = el("newUserInterests").value
+            .split(",")
+            .map((s) => s.trim())
+            .filter(Boolean);
+
+          const body = {};
+          if (uid) body.user_id = uid;
+          if (name) body.name = name;
+          body.interests = tags;
+
+          try {
+            const created = await apiFetch("/users", {
+              method: "POST",
+              body: JSON.stringify(body)
+            });
+            closeNewUserModal();
+            await loadHealth();
+            await loadUsers();
+            const createdId = created?.id || created?.user_id;
+            if (createdId) {
+              state.userId = createdId;
+              try { localStorage.setItem("scd_user", createdId); } catch (_) {}
+              el("userPicker").value = createdId;
+            }
+            await loadFeedAndInsights();
+            showToast(`Created user ${createdId || ""}`, "success");
+          } catch (err) {
+            errBox.textContent = err.message || "Could not create user";
+            errBox.classList.add("visible");
+          } finally {
+            submitBtn.disabled = false;
+          }
+        });
+      }
+
+      // ---------- Live activity simulator ----------
+      async function runSimulation(announce) {
+        try {
+          const r = await apiFetch("/simulate", { method: "POST", body: JSON.stringify({ events: 40, new_posts: 2 }) });
+          if (announce) {
+            const t = (r.trending || []).map((x) => x.tag).join(", ") || "nothing yet";
+            showToast(`${r.events} random actions, ${r.new_posts.length} new posts. Trending: ${t}`, "success");
+          }
+          state.catalogPosts = [];
+          state.catalogFilterTag = null;
+          await loadHealth();
+          await loadFeedAndInsights();
+        } catch (err) {
+          showToast(err.message || "Simulation failed", "error");
+        }
+      }
+
+      // ---------- Every visitor is a random new user ----------
+      async function ensureGuestUser() {
+        let uid = null;
+        try { uid = localStorage.getItem("scd_user"); } catch (_) {}
+        if (!uid) {
+          uid = "guest_" + Math.random().toString(36).slice(2, 7);
+          try { localStorage.setItem("scd_user", uid); } catch (_) {}
+          showToast(`Welcome! You are ${uid}, a brand-new user. Like, share or save posts to personalise your feed.`, "success");
+        }
+        await apiFetch(`/feed/${encodeURIComponent(uid)}?limit=1`);
+        state.userId = uid;
+      }
+
+      // ---------- New Post form (POST /posts) ----------
+      function setupNewPostForm() {
+        const openBtn = document.createElement("button");
+        openBtn.type = "button";
+        openBtn.textContent = "+ New Post";
+        openBtn.setAttribute("aria-label", "Create a new post");
+        openBtn.style.cssText = "position:fixed;left:24px;bottom:24px;z-index:1000;height:48px;padding:0 20px;border:none;border-radius:999px;background:#6d28d9;color:#fff;font:600 15px Inter,system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.18);cursor:pointer";
+
+        const panel = document.createElement("form");
+        panel.style.cssText = "position:fixed;left:24px;bottom:84px;z-index:1000;width:320px;display:none;flex-direction:column;gap:10px;padding:18px;border:1px solid #e4e7ef;border-radius:14px;background:#fff;color:#1f2433;font:14px Inter,system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.15)";
+        panel.innerHTML =
+          '<strong style="font-size:16px">Create a post</strong>' +
+          '<label>Title<input name="title" required maxlength="200" placeholder="PSL 2027 schedule announced" style="display:block;width:100%;box-sizing:border-box;margin-top:4px;height:40px;padding:0 10px;border:1px solid #d5d9e4;border-radius:8px"></label>' +
+          '<label>Tags (comma separated, first = topic)<input name="tags" required placeholder="cricket, psl, sports" style="display:block;width:100%;box-sizing:border-box;margin-top:4px;height:40px;padding:0 10px;border:1px solid #d5d9e4;border-radius:8px"></label>' +
+          '<label>Author (optional)<input name="author" maxlength="50" placeholder="your name" style="display:block;width:100%;box-sizing:border-box;margin-top:4px;height:40px;padding:0 10px;border:1px solid #d5d9e4;border-radius:8px"></label>' +
+          '<button type="submit" style="height:44px;border:none;border-radius:10px;background:#6d28d9;color:#fff;font-weight:600;cursor:pointer">Publish</button>';
+
+        openBtn.addEventListener("click", () => {
+          panel.style.display = panel.style.display === "none" ? "flex" : "none";
+        });
+
+        panel.addEventListener("submit", async (ev) => {
+          ev.preventDefault();
+          const fd = new FormData(panel);
+          const tags = String(fd.get("tags") || "").split(",").map((t) => t.trim()).filter(Boolean);
+          try {
+            const post = await apiFetch("/posts", {
+              method: "POST",
+              body: JSON.stringify({
+                title: String(fd.get("title") || "").trim(),
+                tags,
+                author: String(fd.get("author") || "").trim() || null
+              })
+            });
+            showToast(`Published ${post.id} in ${post.tags[0]}`, "success");
+            panel.reset();
+            panel.style.display = "none";
+            state.catalogPosts = [];
+            state.catalogFilterTag = null;
+            await loadHealth();
+            await loadFeedAndInsights();
+          } catch (err) {
+            showToast(err.message || "Could not create post", "error");
+          }
+        });
+
+        document.body.appendChild(panel);
+        document.body.appendChild(openBtn);
+      }
+
+      async function init() {
+        initTheme();
+        bindEvents();
+        setupNewPostForm();
+        await loadHealth();
+        await ensureGuestUser();
+        await loadUsers();
+        await loadFeedAndInsights();
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>

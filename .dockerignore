@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+*.pdf
+*.zip
+tests/
+.git/
